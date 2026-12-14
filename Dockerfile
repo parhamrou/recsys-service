@@ -12,4 +12,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY recsys/ recsys/
 
 EXPOSE 8000
-CMD ["python", "-m", "recsys.main", "--port=8000"]
+CMD ["python", "-m", "recsys.serving.main", "--port=8000"]
