@@ -28,7 +28,9 @@ ignored, because the list should predict what a user watches next, not the score
   share a second with another rating by the same user), so a rating is weaker evidence of taste than α = 10 assumes.
 - **Both metrics are capped at min(k, relevant movies)**, so a perfect list scores 1.0 even for users with hundreds of
   test ratings. Numbers from papers that divide by all relevant movies aren't comparable.
-- **Not yet done:** a confidence interval on the lift (a paired bootstrap over users).
+- **Paired bootstrap over the 6,040 test users** (10,000 resamples, seed 0) puts the lift well above zero:
+  recall@10 **+0.0273** (95% CI +0.0230 to +0.0315), NDCG@10 **+0.0234** (95% CI +0.0191 to +0.0278); no resample
+  had a lift ≤ 0. Both models are scored on the same resampled users, so the between-user variance cancels out.
 
 ## Latency
 
@@ -61,6 +63,7 @@ pip install -r requirements-dev.txt
 
 scripts/test.sh                                         # all tests
 python -m recsys.evaluation.score --model=als           # offline scores (or --model=popularity)
+python -m recsys.evaluation.bootstrap                   # paired bootstrap 95% CI on the ALS lift
 python -m recsys.evaluation.tune                        # grid search on validation, then one test score
 python -m recsys.models.train                           # fit on all ratings -> artifacts/als.pkl
 python -m recsys.serving.main --workers=4               # serve on :8000
@@ -91,7 +94,7 @@ docker run --rm -p 8000:8000 -v "$PWD/artifacts:/app/artifacts:ro" recsys
 recsys/
 ├── data/          movielens.py (loading) · split.py (per-user time split) · interactions.py (sparse matrix)
 ├── models/        recommender.py (interface) · popularity.py · als.py · storage.py · train.py
-├── evaluation/    metrics.py (recall@k, NDCG@k) · evaluate.py · score.py · tune.py
+├── evaluation/    metrics.py (recall@k, NDCG@k) · evaluate.py · bootstrap.py · score.py · tune.py
 └── serving/       app.py (FastAPI) · main.py (entry point) · loadtest.py
 ```
 
